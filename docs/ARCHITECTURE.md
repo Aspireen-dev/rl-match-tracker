@@ -45,7 +45,7 @@ Notes:
 - Some fields are CONDITIONAL in the stream (e.g. `MatchGuid` only in online play) → all parsers must handle missing data without crashing.
 - **Persistance online only** (décision 2026-12-01) : seuls les matchs avec un `MatchGuid` sont écrits en base (matchmaking ranked/casual ET matchs privés, indistinguables dans le flux en V1) ; freeplay/training (aucun `MatchGuid`, vérifié sur captures) sont ignorés. Dans le modèle, `MatchGuid` reste nullable + index unique (défensif).
 - `WinnerTeamNum` est renseigné même en cas d'abandon/forfeit (vérifié sur capture Rumble 4-0 : l'équipe restante gagne) ; `null` = match interrompu sans `MatchEnded`.
-- Score final stocké en deux champs `BlueScore`/`OrangeScore` indexés par `TeamNum` (0=Blue, 1=Orange — le nom d'équipe peut être custom, ne jamais se fier à `Name`), et chaque `MatchPlayer.TeamNum` indique de quel côté était le joueur : win rate et agrégats « mes matchs » sont calculables par jointure sur le `PrimaryId` configuré.
+- Score final stocké en deux champs `BlueScore`/`OrangeScore` repérés par `TeamNum` (0=Blue, 1=Orange — le nom d'équipe peut être custom, ne jamais se fier à `Name`), et chaque `MatchPlayer.TeamNum` indique de quel côté était le joueur : win rate et agrégats « mes matchs » sont calculables par jointure sur le `PrimaryId` configuré. (Pas d'index SQL sur les scores : simples colonnes, jamais recherchées seules.)
 - Spectator-only fields (boost, speed) are visible for the local player's team; treat them as "nice to have", never as guaranteed.
 
 ### 2.2 Personal data & privacy (rules, see CONTRIBUTING "Fixture privacy")
