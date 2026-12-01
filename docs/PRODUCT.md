@@ -34,6 +34,7 @@ Une application **locale** (back + front sur la machine du joueur) qui :
 
 - **Pas de données rétroactives** : l'historique commence le jour où l'outil est utilisé. Les milliers d'heures passées ne sont pas récupérables.
 - **Pas de rang/MMR automatique** : le flux donne les stats de match, pas le classement par playlist. (Piste : saisie manuelle du rang comme incrément ultérieur.)
+- **Pas de stats d'entraînement (freeplay)** : seuls les matchs online (avec lobby) sont historisés ; le freeplay/training n'émet pas de `MatchGuid` dans le flux et est ignoré.
 - **Pas de lookup d'autres joueurs** : on ne saisit pas l'ID d'un tiers pour voir ses *stats globales* (les API de tracker tierces comme tracker.gg sont fermées aux développeurs externes, et le flux local ne couvre que les matchs où le joueur est présent). En revanche, le flux inclut tous les joueurs du lobby : les stats « moi vs ce joueur » sont donc possibles *sur les matchs partagés*, et cette analyse est listée en réserve dans ROADMAP.md.
 - **PC/Windows uniquement** : le socket est local, sur la machine du jeu.
 - **Pas un outil anti-triche** : lecture passive uniquement, aucune analyse comportementale d'autrui.
