@@ -21,8 +21,8 @@
 - *Apprentissage : async/await avancé, sockets, System.Text.Json, BackgroundService*
 
 ### Itération 2 — Persister les matchs
-- [ ] Modèle de données : `Match`, `Player`, `MatchPlayer` (EF Core)
-- [ ] DbContext, migration initiale, base SQLite créée
+- [x] Modèle de données : `Match`, `Player`, `MatchPlayer` (EF Core)
+- [x] DbContext, migration initiale, base SQLite créée
 - [ ] Logique d'agrégation : détecter début/fin de match dans le flux, écrire le match complet avec tous les joueurs
 - [ ] Vérifier en base après une vraie session de jeu
 - [ ] Stocker le payload JSON brut consolidé par match (buffer du flux jusqu'à la fin de partie) — décision ARCHITECTURE.md : garantie de recalcul et de rétrocompatibilité
@@ -83,6 +83,7 @@
 
 ## Idées en réserve (non engagées)
 
+- Distinguer matchs privés vs matchmaking Psyonix → nécessite une capture de match privé (marqueur inconnu du flux en V1) ; compléter PLAYLISTS.md si un PlaylistId distinct apparaît
 - Saisie manuelle du rang/MMR à intervalles réguliers → courbe de progression
 - Export CSV/JSON de l'historique
 - Mode sombre, i18n
