@@ -23,7 +23,7 @@
 ### Itération 2 — Persister les matchs
 - [x] Modèle de données : `Match`, `Player`, `MatchPlayer` (EF Core)
 - [x] DbContext, migration initiale, base SQLite créée
-- [ ] Logique d'agrégation : détecter début/fin de match dans le flux, écrire le match complet avec tous les joueurs
+- [x] Logique d'agrégation : détecter début/fin de match dans le flux, écrire le match complet avec tous les joueurs
 - [ ] Vérifier en base après une vraie session de jeu
 - [ ] Stocker le payload JSON brut consolidé par match (buffer du flux jusqu'à la fin de partie) — décision ARCHITECTURE.md : garantie de recalcul et de rétrocompatibilité
 - [ ] Settings de l'application : plateforme + ID du joueur, construction du `PrimaryId` configuré (décision ARCHITECTURE.md § 2.1)
