@@ -58,6 +58,12 @@ The stream contains third-party players' display names and platform IDs. Rules:
   `tests/anonymize_fixture.py` and verified by `tests/check_fixtures_privacy.py`
   (pre-commit hook `.githooks/`). The raw JSON payloads persisted from iteration 2
   (see above) therefore stay local-only — never commit them, never log them.
+- **Local databases convention** (decision 2026-12-05): `appsettings.json` (Production)
+  points to `rlmatchtracker.db` = the player's real data; `appsettings.Development.json`
+  overrides it with `rlmatchtracker.replay.db` = throwaway base for replaying captures in
+  dev (`dotnet run` uses the Development profile). Automated tests (iteration 5) always use
+  an isolated base (SQLite in-memory or temp file), never the real one. All `*.db` stay
+  gitignored either way.
 - **Logs never contain personal data above `Debug`** (active in Development only):
   no player name, no `PrimaryId`, no team name (a team name can be a player's
   pseudo); invalid-payload previews are truncated; oversized payloads are dropped.
@@ -79,6 +85,10 @@ Resolution strategy (V1):
   app settings; the app builds the expected `PrimaryId` and stores it in
   its settings — NOT as a flag on the `Player` entity. "My stats"
   aggregations join on this configured value.
+- **Splitscreen (decision 2026-12-05)**: only `Splitscreen=0` is tracked — the account
+  holder who hosts the lobby. Locally invited players (`Splitscreen>0`, same
+  `Platform|Uid`) are ignored at ingestion in V1: no schema change, and it avoids
+  colliding on the `(Platform, PlatformId)` unique key.
 - First-match validation: the ingestion layer reports whether the
   configured `PrimaryId` appears in the current lobby; the UI shows
   "player identified / not found, check settings" — immediate feedback
