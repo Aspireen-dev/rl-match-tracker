@@ -2,6 +2,16 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-05 — Itération 2, session 2 : agrégation du flux + persistance des matchs (item 3)
+
+- **Objectif** : détecter début/fin de match dans le flux et écrire le match complet en base (item 3 itération 2).
+- **Fait** : `MatchAggregator` (singleton, state machine MatchCreated/UpdateState/MatchEnded/MatchDestroyed, mapping pur `CompletedMatch.FromSnapshot`), `MatchPersistenceService` (consommateur Channel, scope DI par match via `IServiceScopeFactory`, upsert Player par (Platform, PlatformId), un seul `SaveChangesAsync` en transaction), câblage `Program.cs` + appel dans `GameStatsIngestionService`. Primary constructor uniformisé sur tous les services (paramètres capturés, plus de champ miroir).
+- **Vérifié** : replay de la fixture anonymisée (839 msg) puis de la vraie capture (41 Mo, 13 346 msg) → match FAD7CC7A écrit en base : Arena NeoTokyo_Arcade_P, PlaylistId 2, durée 300 s (TimeSeconds 300→0, kickoffs/replays exclus), winner=1, scores 2-3, 4 joueurs avec stats finales. Base locale nettoyée ensuite.
+- **Décisions** : durée = premier−dernier `Game.TimeSeconds` (overtime = TimeSeconds négatif, géré automatiquement) ; splitscreen != 0 ignoré en V1 (titulaire du compte = splitscreen 0, aucun changement de schéma) ; MatchGuid dupliqué → skip silencieux ; match interrompu sans MatchEnded → finalisé sans winner ; convention bases : Development → `rlmatchtracker.replay.db` (replays, jetable), Production → `rlmatchtracker.db` (vraies données), tests itération 5 = base isolée ; tous les `*.db` gitignorés.
+- **Pièges résolus** : LINQ `keys.Any(...)` non traduisible en SQL → `Contains` (IN) + filtrage paire en mémoire ; `SaveChangesAsync` dans une boucle → sorti (une transaction) ; `Match` créé par joueur → créé une fois, `MatchPlayer` rattaché via la navigation ; migration vide `AddSplitscreenToPlayer` supprimée proprement (`database update` vers la précédente + `migrations remove`) ; CA1873 → guard `IsEnabled` sur le `LogDebug` avec argument.
+- **Appris** : `Channel<T>` producteur/consommateur (découple lecture TCP et écriture base) ; `IServiceScopeFactory` pour résoudre un service scoped hors requête HTTP ; relationship fixup (les navigations remplissent les FK au `SaveChanges`) ; `b.ToTable("Players", (string)null)` = paramètre schéma, null en SQLite (cosmétique, régénéré au `migrations remove`).
+- **Prochaines étapes** : item 5 (RawPayload JSON brut bufferisé par match) ; items 6-7 (settings PrimaryId configuré §2.1 + validation dans le lobby) ; item 4 à refaire contre le vrai jeu.
+
 ## 2026-12-01 — Itération 2, session 1 : modèle EF Core + migration initiale
 
 - **Objectif** : entités Domain + DbContext + base SQLite créée (items 1-2 de l'itération 2).
