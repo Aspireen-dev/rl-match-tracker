@@ -9,9 +9,8 @@ namespace Api.Ingestion;
 /// de schéma côté Psyonix s'arrête ici, le reste du projet ne voit que des DTOs.
 /// Conçu pour être testé unitairement avec les fixtures de captures/ (itération 5).
 /// </summary>
-public sealed class StreamEventParser
+public sealed class StreamEventParser(ILogger<StreamEventParser> logger)
 {
-    private readonly ILogger<StreamEventParser> _logger;
     private int _updateStateCount;
 
     // Le tick UpdateState arrive ~30 fois/s : on ne loggue qu'un résumé tous les N.
@@ -24,11 +23,6 @@ public sealed class StreamEventParser
     // Preview de log pour un payload illisible : volontairement court pour ne pas
     // recopier de données personnelles (noms, IDs) dans les logs en cas de JSON cassé.
     private const int InvalidPayloadPreviewChars = 80;
-
-    public StreamEventParser(ILogger<StreamEventParser> logger)
-    {
-        _logger = logger;
-    }
 
     /// <summary>
     /// Parse une enveloppe et loggue un résumé de l'événement.
@@ -87,7 +81,7 @@ public sealed class StreamEventParser
         // désérialisation) pour ne pas saturer la mémoire sur un flux défectueux.
         if (data.Length > MaxPayloadChars)
         {
-            _logger.LogWarning("Oversized event payload ignored: {Length} chars (max {Max})", data.Length, MaxPayloadChars);
+            logger.LogWarning("Oversized event payload ignored: {Length} chars (max {Max})", data.Length, MaxPayloadChars);
             return null;
         }
 
@@ -101,7 +95,7 @@ public sealed class StreamEventParser
             // Preview volontairement court : un payload cassé peut contenir des données
             // personnelles (noms, IDs) qu'on ne veut pas recopier dans les logs.
             string preview = data.Length > InvalidPayloadPreviewChars ? data[..InvalidPayloadPreviewChars] + "..." : data;
-            _logger.LogWarning(ex, "Invalid JSON for event payload: {DataPreview}", preview);
+            logger.LogWarning(ex, "Invalid JSON for event payload: {DataPreview}", preview);
             return null;
         }
     }
@@ -121,28 +115,28 @@ public sealed class StreamEventParser
                     // Un nom d'équipe PEUT être le pseudo d'un joueur (équipe nommée d'après lui) :
                     // on loggue TeamNum, jamais Team.Name.
                     string score = string.Join(" - ", update.Game.Teams.Select(t => $"Team{t.TeamNum} {t.Score}"));
-                    _logger.LogDebug("UpdateState #{Count}: MatchGuid={MatchGuid}, Players={PlayerCount}, PlaylistId={PlaylistId}, Arena={Arena}, Score={Score}",
+                    logger.LogDebug("UpdateState #{Count}: MatchGuid={MatchGuid}, Players={PlayerCount}, PlaylistId={PlaylistId}, Arena={Arena}, Score={Score}",
                         _updateStateCount, update.MatchGuid, update.Players.Count, update.Game.PlaylistId, update.Game.Arena, score);
                 }
                 break;
 
             case StreamEvents.GoalScored when parsed.Payload is GoalScoredDto goal:
                 // Nom du buteur = donnée personnelle -> Debug uniquement.
-                _logger.LogDebug("GoalScored: buteur={Scorer}, GoalTime={GoalTime}, vitesse={GoalSpeed}", goal.Scorer?.Name, goal.GoalTime, goal.GoalSpeed);
+                logger.LogDebug("GoalScored: buteur={Scorer}, GoalTime={GoalTime}, vitesse={GoalSpeed}", goal.Scorer?.Name, goal.GoalTime, goal.GoalSpeed);
                 break;
 
             case StreamEvents.StatfeedEvent when parsed.Payload is StatfeedEventDto stat:
                 // MainTarget = joueur -> Debug uniquement.
-                _logger.LogDebug("StatfeedEvent: {EventName} par {MainTarget}", stat.EventName, stat.MainTarget?.Name);
+                logger.LogDebug("StatfeedEvent: {EventName} par {MainTarget}", stat.EventName, stat.MainTarget?.Name);
                 break;
 
             case StreamEvents.PlayerJoined or StreamEvents.PlayerLeft when parsed.Payload is PlayerPresenceDto presence:
                 // Nom + PrimaryId = données personnelles -> Debug, et PrimaryId jamais loggué.
-                _logger.LogDebug("{Event}: joueur={PlayerName}", parsed.Event, presence.PlayerName);
+                logger.LogDebug("{Event}: joueur={PlayerName}", parsed.Event, presence.PlayerName);
                 break;
 
             case StreamEvents.ClockUpdatedSeconds when parsed.Payload is ClockUpdatedSecondsDto clock:
-                _logger.LogDebug("ClockUpdatedSeconds: TimeSeconds={Seconds}, bOvertime={Overtime}", clock.TimeSeconds, clock.bOvertime);
+                logger.LogDebug("ClockUpdatedSeconds: TimeSeconds={Seconds}, bOvertime={Overtime}", clock.TimeSeconds, clock.bOvertime);
                 break;
 
             case StreamEvents.MatchCreated or StreamEvents.MatchInitialized or StreamEvents.MatchEnded
@@ -150,11 +144,11 @@ public sealed class StreamEventParser
                 or StreamEvents.RoundStarted or StreamEvents.CountdownBegin or StreamEvents.PodiumStart
                 or StreamEvents.GoalReplayStart or StreamEvents.GoalReplayWillEnd or StreamEvents.GoalReplayEnd
                 when parsed.Payload is MatchEventDto matchEvent:
-                _logger.LogInformation("MatchEvent: {Event}, MatchGuid={MatchGuid}, WinnerTeamNum={WinnerTeamNum}", parsed.Event, matchEvent.MatchGuid, matchEvent.WinnerTeamNum);
+                logger.LogInformation("MatchEvent: {Event}, MatchGuid={MatchGuid}, WinnerTeamNum={WinnerTeamNum}", parsed.Event, matchEvent.MatchGuid, matchEvent.WinnerTeamNum);
                 break;
 
             default:
-                _logger.LogDebug("Unknown or unparsed event: {Event}", parsed.Event);
+                logger.LogDebug("Unknown or unparsed event: {Event}", parsed.Event);
                 break;
         }
     }

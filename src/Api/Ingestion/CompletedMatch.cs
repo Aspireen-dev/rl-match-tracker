@@ -1,0 +1,32 @@
+using Api.Ingestion.Dtos;
+
+namespace Api.Ingestion;
+
+// Contrat interne entre le MatchAggregator (qui détecte la fin d'un match dans le flux)
+// et le MatchPersistenceService (qui l'écrit en base) — ni une entité Domain, ni un DTO d'API.
+// RawPayload viendra à l'itération 2 item 5 (payload JSON brut bufferisé).
+public sealed record CompletedMatch(
+    string MatchGuid, DateTime PlayedAt, string? Arena, int? PlaylistId, int? DurationSeconds,
+    bool IsOvertime, int? WinnerTeamNum, int BlueScore, int OrangeScore, List<CompletedMatchPlayer> Players)
+{
+    // Mapping pur (testable avec une fixture) : dernier UpdateState du match -> CompletedMatch.
+    public static CompletedMatch FromSnapshot(string matchGuid, DateTime startedAt, double? firstTimeSeconds, UpdateStateDto lastUpdate, int? winnerTeamNum)
+    {
+        GameDto game = lastUpdate.Game;
+
+        int blueScore = game.Teams.FirstOrDefault(t => t.TeamNum == 0)?.Score ?? 0;
+        int orangeScore = game.Teams.FirstOrDefault(t => t.TeamNum == 1)?.Score ?? 0;
+        int? duration = firstTimeSeconds.HasValue ? (int)(firstTimeSeconds.Value - game.TimeSeconds) : null; // overtime = durée négative, donc ce sera ajouté aux 300 secondes de base pour le match
+        
+        List<CompletedMatchPlayer> players = lastUpdate.Players
+            .Where(p => p.PrimaryId?.Split('|') is [{ Length: > 0 }, { Length: > 0 }, "0"])
+            .Select(p =>
+                {
+                    string[] parts = p.PrimaryId!.Split('|');
+                    return new CompletedMatchPlayer(parts[0], parts[1], p.Name ?? "", p.TeamNum, p.Score, p.Goals, p.Assists, p.Saves, p.Shots, p.Demos);
+                })
+            .ToList();
+
+        return new CompletedMatch(matchGuid, startedAt, game.Arena, game.PlaylistId, duration, game.bOvertime, winnerTeamNum, blueScore, orangeScore, players);
+    }
+}

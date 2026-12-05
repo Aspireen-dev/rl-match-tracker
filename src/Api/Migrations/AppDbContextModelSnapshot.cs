@@ -59,7 +59,7 @@ namespace Api.Migrations
                     b.HasIndex("MatchGuid")
                         .IsUnique();
 
-                    b.ToTable("Matches");
+                    b.ToTable("Matches", (string)null);
                 });
 
             modelBuilder.Entity("Api.Domain.MatchPlayer", b =>
@@ -102,7 +102,7 @@ namespace Api.Migrations
                     b.HasIndex("MatchId", "PlayerId")
                         .IsUnique();
 
-                    b.ToTable("MatchPlayers");
+                    b.ToTable("MatchPlayers", (string)null);
                 });
 
             modelBuilder.Entity("Api.Domain.Player", b =>
@@ -128,7 +128,7 @@ namespace Api.Migrations
                     b.HasIndex("Platform", "PlatformId")
                         .IsUnique();
 
-                    b.ToTable("Players");
+                    b.ToTable("Players", (string)null);
                 });
 
             modelBuilder.Entity("Api.Domain.MatchPlayer", b =>

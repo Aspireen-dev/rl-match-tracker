@@ -13,6 +13,8 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 
 // Parseur du flux (singleton : une seule connexion au jeu à la fois, il garde un compteur de ticks)
 builder.Services.AddSingleton<StreamEventParser>();
+builder.Services.AddSingleton<MatchAggregator>();
+builder.Services.AddHostedService<MatchPersistenceService>();
 builder.Services.AddHostedService<GameStatsIngestionService>();
 
 WebApplication app = builder.Build();
