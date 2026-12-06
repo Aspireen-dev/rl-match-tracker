@@ -103,7 +103,11 @@ Resolution strategy (V1):
   configured `PrimaryId` appears in the current lobby; the UI shows
   "player identified / not found, check settings" — immediate feedback
   that the setup works. Aggregation starts only once the identity is
-  validated.
+  validated. Implementation (2026-12-06): the check runs on every
+  `UpdateState` of the match until the player is found (the lobby is empty
+  at `MatchCreated` and fills up via `PlayerJoined`), logged once as
+  "identified"; if never found by `MatchEnded`, a warning is logged once
+  per match. The `PrimaryId` itself is never logged above `Debug`.
 - Auto-detection heuristics (platform of the running install, "player
   present in every match") are rejected for V1: unverifiable and
   untestable. A first-run wizard (click your name in the first lobby)
