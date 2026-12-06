@@ -72,7 +72,9 @@ public sealed class GameStatsIngestionService(
                     continue; // événement non mappé ou payload illisible : on ignore
                 }
                 
-                aggregator.Handle(parsedEvent);
+                // rawJson = l'enveloppe re-sérialisée (sémantiquement identique au brut du flux),
+                // bufferisée par l'aggregator pour le RawPayload du match.
+                aggregator.Handle(parsedEvent, JsonSerializer.Serialize(envelope));
             }
         }
         catch (JsonException ex)

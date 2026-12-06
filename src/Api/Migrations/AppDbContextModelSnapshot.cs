@@ -47,9 +47,9 @@ namespace Api.Migrations
                     b.Property<int?>("PlaylistId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("RawPayload")
+                    b.Property<byte[]>("RawPayload")
                         .IsRequired()
-                        .HasColumnType("TEXT");
+                        .HasColumnType("BLOB");
 
                     b.Property<int?>("WinnerTeamNum")
                         .HasColumnType("INTEGER");
@@ -59,7 +59,7 @@ namespace Api.Migrations
                     b.HasIndex("MatchGuid")
                         .IsUnique();
 
-                    b.ToTable("Matches", (string)null);
+                    b.ToTable("Matches");
                 });
 
             modelBuilder.Entity("Api.Domain.MatchPlayer", b =>
@@ -102,7 +102,7 @@ namespace Api.Migrations
                     b.HasIndex("MatchId", "PlayerId")
                         .IsUnique();
 
-                    b.ToTable("MatchPlayers", (string)null);
+                    b.ToTable("MatchPlayers");
                 });
 
             modelBuilder.Entity("Api.Domain.Player", b =>
@@ -128,7 +128,7 @@ namespace Api.Migrations
                     b.HasIndex("Platform", "PlatformId")
                         .IsUnique();
 
-                    b.ToTable("Players", (string)null);
+                    b.ToTable("Players");
                 });
 
             modelBuilder.Entity("Api.Domain.MatchPlayer", b =>

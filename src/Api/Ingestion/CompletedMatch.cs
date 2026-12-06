@@ -4,13 +4,14 @@ namespace Api.Ingestion;
 
 // Contrat interne entre le MatchAggregator (qui détecte la fin d'un match dans le flux)
 // et le MatchPersistenceService (qui l'écrit en base) — ni une entité Domain, ni un DTO d'API.
-// RawPayload viendra à l'itération 2 item 5 (payload JSON brut bufferisé).
+// RawPayload = flux JSON brut du match (JSONL), compressé gzip uniquement au stockage en base.
 public sealed record CompletedMatch(
     string MatchGuid, DateTime PlayedAt, string? Arena, int? PlaylistId, int? DurationSeconds,
-    bool IsOvertime, int? WinnerTeamNum, int BlueScore, int OrangeScore, List<CompletedMatchPlayer> Players)
+    bool IsOvertime, int? WinnerTeamNum, int BlueScore, int OrangeScore, List<CompletedMatchPlayer> Players,
+    string RawPayload)
 {
     // Mapping pur (testable avec une fixture) : dernier UpdateState du match -> CompletedMatch.
-    public static CompletedMatch FromSnapshot(string matchGuid, DateTime startedAt, double? firstTimeSeconds, UpdateStateDto lastUpdate, int? winnerTeamNum)
+    public static CompletedMatch FromSnapshot(string matchGuid, DateTime startedAt, double? firstTimeSeconds, UpdateStateDto lastUpdate, int? winnerTeamNum, string rawPayload)
     {
         GameDto game = lastUpdate.Game;
 
@@ -27,6 +28,6 @@ public sealed record CompletedMatch(
                 })
             .ToList();
 
-        return new CompletedMatch(matchGuid, startedAt, game.Arena, game.PlaylistId, duration, game.bOvertime, winnerTeamNum, blueScore, orangeScore, players);
+        return new CompletedMatch(matchGuid, startedAt, game.Arena, game.PlaylistId, duration, game.bOvertime, winnerTeamNum, blueScore, orangeScore, players, rawPayload);
     }
 }

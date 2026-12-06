@@ -1,3 +1,4 @@
+using System.Text;
 using System.Threading.Channels;
 using Api.Ingestion.Dtos;
 
@@ -17,8 +18,18 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
     private DateTime _startedAt;
     private UpdateStateDto? _lastUpdate;
 
-    public void Handle(ParsedStreamEvent parsed)
+    // Buffer du flux brut (JSONL) du match en cours, pour le RawPayload compressé en base.
+    private readonly StringBuilder _rawBuffer = new();
+
+    public void Handle(ParsedStreamEvent parsed, string rawJson)
     {
+        // On bufferise tout ce qui arrive pendant un match ouvert (y compris le MatchCreated qui l'ouvre).
+        if (_currentMatchGuid is not null
+            || parsed.Event == StreamEvents.MatchCreated)
+        {
+            _rawBuffer.Append(rawJson).Append('\n');
+        }
+
         switch (parsed.Event)
         {
             case StreamEvents.MatchCreated when parsed.Payload is MatchEventDto created && created.MatchGuid is not null:
@@ -68,7 +79,7 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
             return;
         }
 
-        CompletedMatch completedMatch = CompletedMatch.FromSnapshot(_currentMatchGuid, _startedAt, _firstTimeSeconds, _lastUpdate, winnerTeamNum);
+        CompletedMatch completedMatch = CompletedMatch.FromSnapshot(_currentMatchGuid, _startedAt, _firstTimeSeconds, _lastUpdate, winnerTeamNum, _rawBuffer.ToString());
         _completedMatches.Writer.TryWrite(completedMatch);
         
         logger.LogInformation("Match {MatchGuid} terminé: {BlueScore}-{OrangeScore}, {PlayerCount} joueurs, winner={WinnerTeamNum}",
@@ -83,5 +94,6 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
         _lastUpdate = null;
         _firstTimeSeconds = null;
         _startedAt = default;
+        _rawBuffer.Clear();
     }
 }

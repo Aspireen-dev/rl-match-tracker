@@ -12,7 +12,8 @@ public sealed class Match
     public int? WinnerTeamNum { get; set; }
     public int BlueScore { get; set; }
     public int OrangeScore { get; set; }
-    public string RawPayload { get; set; } = string.Empty;
+    // Flux JSON brut du match, compressé gzip (byte[]) — garantie de recalcul (ARCHITECTURE.md).
+    public byte[] RawPayload { get; set; } = [];
 
     // Navigation : les joueurs de ce match, une ligne MatchPlayer par joueur.
     public List<MatchPlayer> MatchPlayers { get; set; } = [];
