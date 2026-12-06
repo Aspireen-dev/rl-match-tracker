@@ -58,6 +58,16 @@ The stream contains third-party players' display names and platform IDs. Rules:
   `tests/anonymize_fixture.py` and verified by `tests/check_fixtures_privacy.py`
   (pre-commit hook `.githooks/`). The raw JSON payloads persisted from iteration 2
   (see above) therefore stay local-only — never commit them, never log them.
+- **Raw payload sizing**: the buffered stream is proportional to match duration (measured: 41 MB raw
+  for a 5-min match → ~0.7-1.8 MB gzip per match). Overtime/long private matches scale linearly; even
+  40 matches/day with some long ones stays in the tens of MB/day compressed. No duration assumption in
+  the buffering code (buffer until `MatchEnded`, whatever the length).
+- **Raw payload is a development insurance, reversible** (decision 2026-12-06): it guarantees full
+  recalculation while parsing/aggregation evolve. At the V1 milestone, re-evaluate: if no feature needs
+  the raw JSON precisely (only the aggregates do), drop the column (one migration) — that solves the
+  volume question definitively. Estimated volume if kept: ~6-9 GB/year moderate play, ~26-40 GB/year
+  intensive; levers if needed: `PacketSendRate=10` (÷3, game-side config), Brotli (÷~25%), or purging old
+  raw payloads.
 - **Local databases convention** (decision 2026-12-05): `appsettings.json` (Production)
   points to `rlmatchtracker.db` = the player's real data; `appsettings.Development.json`
   overrides it with `rlmatchtracker.replay.db` = throwaway base for replaying captures in
