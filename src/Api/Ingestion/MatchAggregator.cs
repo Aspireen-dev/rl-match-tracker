@@ -1,12 +1,13 @@
 using System.Text;
 using System.Threading.Channels;
 using Api.Ingestion.Dtos;
+using Microsoft.Extensions.Options;
 
 namespace Api.Ingestion;
 
 // Singleton : garde l'état du match en cours (guid, date de début, dernier UpdateState vu)
 // et pousse un CompletedMatch dans le channel quand le match se termine.
-public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
+public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptions<LocalPlayerOptions> localPlayerOptions)
 {
     private readonly Channel<CompletedMatch> _completedMatches = Channel.CreateUnbounded<CompletedMatch>();
 
@@ -20,6 +21,12 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
 
     // Buffer du flux brut (JSONL) du match en cours, pour le RawPayload compressé en base.
     private readonly StringBuilder _rawBuffer = new();
+
+    // PrimaryId attendu, évalué une seule fois (null si non configuré).
+    private readonly string? _configuredPrimaryId = localPlayerOptions.Value.ConfiguredPrimaryId;
+
+    // Vrai une fois le joueur local trouvé dans un lobby (le check ne tourne plus après).
+    private bool _localPlayerReported;
 
     public void Handle(ParsedStreamEvent parsed, string rawJson)
     {
@@ -41,6 +48,9 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
                 {
                     _firstTimeSeconds = update.Game.TimeSeconds;
                 }
+
+                TryReportLocalPlayer(update);
+
                 _lastUpdate = update;               // dernier snapshot = stats finales
                 break;
 
@@ -51,6 +61,20 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
             case StreamEvents.MatchDestroyed when parsed.Payload is MatchEventDto destroyed && destroyed.MatchGuid == _currentMatchGuid:
                 Finalize(null);                     // match interrompu
                 break;
+        }
+    }
+
+    // Le lobby se remplit après le MatchCreated (Players vide au début) : on check à chaque tick
+    // jusqu'à trouver le joueur configuré. Coût négligeable (~8 comparaisons de strings), et le flag
+    // coupe le check dès la détection.
+    private void TryReportLocalPlayer(UpdateStateDto update)
+    {
+        if (!_localPlayerReported
+            && _configuredPrimaryId is not null
+            && update.Players.Any(p => p.PrimaryId == _configuredPrimaryId))
+        {
+            _localPlayerReported = true;
+            logger.LogInformation("Joueur local identifié dans le lobby");
         }
     }
 
@@ -79,6 +103,8 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
             return;
         }
 
+        ReportLocalPlayerMissingIfNeeded();
+
         CompletedMatch completedMatch = CompletedMatch.FromSnapshot(_currentMatchGuid, _startedAt, _firstTimeSeconds, _lastUpdate, winnerTeamNum, _rawBuffer.ToString());
         _completedMatches.Writer.TryWrite(completedMatch);
         
@@ -88,6 +114,24 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
         Reset();
     }
 
+    // Bilan une fois le match terminé : warning si le joueur configuré n'a jamais été vu.
+    private void ReportLocalPlayerMissingIfNeeded()
+    {
+        if (_localPlayerReported)
+        {
+            return;
+        }
+
+        if (_configuredPrimaryId is null)
+        {
+            logger.LogWarning("LocalPlayer non configuré (AccountId vide dans appsettings.json) — joueur local non identifiable");
+        }
+        else
+        {
+            logger.LogWarning("Joueur local non trouvé dans le lobby de ce match — vérifier LocalPlayer:Platform/AccountId dans appsettings.json");
+        }
+    }
+
     private void Reset()
     {
         _currentMatchGuid = null;
@@ -95,5 +139,6 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger)
         _firstTimeSeconds = null;
         _startedAt = default;
         _rawBuffer.Clear();
+        _localPlayerReported = false;
     }
 }

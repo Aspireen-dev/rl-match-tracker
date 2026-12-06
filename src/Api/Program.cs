@@ -6,6 +6,7 @@ using Microsoft.EntityFrameworkCore;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.Configure<GameStatsOptions>(builder.Configuration.GetSection(GameStatsOptions.SectionName));
+builder.Services.Configure<LocalPlayerOptions>(builder.Configuration.GetSection(LocalPlayerOptions.SectionName));
 
 // DbContext : un par requête HTTP (scope), provider SQLite, chaîne de connexion depuis appsettings.json
 builder.Services.AddDbContext<AppDbContext>(options =>
@@ -14,6 +15,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Parseur du flux (singleton : une seule connexion au jeu à la fois, il garde un compteur de ticks)
 builder.Services.AddSingleton<StreamEventParser>();
 builder.Services.AddSingleton<MatchAggregator>();
+
 builder.Services.AddHostedService<MatchPersistenceService>();
 builder.Services.AddHostedService<GameStatsIngestionService>();
 
