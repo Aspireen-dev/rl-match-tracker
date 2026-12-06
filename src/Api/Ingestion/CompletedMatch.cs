@@ -19,15 +19,19 @@ public sealed record CompletedMatch(
         int orangeScore = game.Teams.FirstOrDefault(t => t.TeamNum == 1)?.Score ?? 0;
         int? duration = firstTimeSeconds.HasValue ? (int)(firstTimeSeconds.Value - game.TimeSeconds) : null; // overtime = durée négative, donc ce sera ajouté aux 300 secondes de base pour le match
         
-        List<CompletedMatchPlayer> players = lastUpdate.Players
+        return new CompletedMatch(matchGuid, startedAt, game.Arena, game.PlaylistId, duration, game.bOvertime, winnerTeamNum, blueScore, orangeScore, MapPlayers(lastUpdate.Players), rawPayload);
+    }
+
+    // Split du PrimaryId "Platform|Uid|Splitscreen" ; splitscreen != 0 ignoré (V1, titulaire du compte = 0).
+    private static List<CompletedMatchPlayer> MapPlayers(List<PlayerDto> players)
+    {
+        return players
             .Where(p => p.PrimaryId?.Split('|') is [{ Length: > 0 }, { Length: > 0 }, "0"])
             .Select(p =>
-                {
-                    string[] parts = p.PrimaryId!.Split('|');
-                    return new CompletedMatchPlayer(parts[0], parts[1], p.Name ?? "", p.TeamNum, p.Score, p.Goals, p.Assists, p.Saves, p.Shots, p.Demos);
-                })
+            {
+                string[] parts = p.PrimaryId!.Split('|');
+                return new CompletedMatchPlayer(parts[0], parts[1], p.Name ?? "", p.TeamNum, p.Score, p.Goals, p.Assists, p.Saves, p.Shots, p.Demos);
+            })
             .ToList();
-
-        return new CompletedMatch(matchGuid, startedAt, game.Arena, game.PlaylistId, duration, game.bOvertime, winnerTeamNum, blueScore, orangeScore, players, rawPayload);
     }
 }

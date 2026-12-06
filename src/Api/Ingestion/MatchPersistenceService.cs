@@ -1,6 +1,3 @@
-using System.IO.Compression;
-using System.Text;
-
 using Api.Data;
 using Api.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -52,20 +49,7 @@ public sealed class MatchPersistenceService(
             .ToListAsync(ct);
         Dictionary<(string, string), Player> playersByKey = candidates.ToDictionary(p => (p.Platform, p.PlatformId));
 
-        Match matchEntity = new Match
-        {
-            MatchGuid = match.MatchGuid,
-            PlayedAt = match.PlayedAt,
-            Arena = match.Arena,
-            PlaylistId = match.PlaylistId,
-            DurationSeconds = match.DurationSeconds,
-            IsOvertime = match.IsOvertime,
-            WinnerTeamNum = match.WinnerTeamNum,
-            BlueScore = match.BlueScore,
-            OrangeScore = match.OrangeScore,
-            RawPayload = CompressGzip(Encoding.UTF8.GetBytes(match.RawPayload)) // flux brut du match, compressé
-        };
-
+        Match matchEntity = BuildMatchEntity(match);
         db.Matches.Add(matchEntity);
 
         foreach (CompletedMatchPlayer cmp in match.Players)
@@ -103,14 +87,21 @@ public sealed class MatchPersistenceService(
         await db.SaveChangesAsync(ct);   // une seule transaction : match + nouveaux joueurs + matchplayers
     }
 
-    // Compression gzip du flux JSON brut (JSONL) -> BLOB. Taux mesuré ~56x sur une vraie capture.
-    private static byte[] CompressGzip(byte[] data)
+    // CompletedMatch -> entité Match (le RawPayload JSONL est compressé gzip ici).
+    private static Match BuildMatchEntity(CompletedMatch match)
     {
-        using MemoryStream output = new();
-        using (GZipStream gzip = new(output, CompressionLevel.Optimal))
+        return new Match
         {
-            gzip.Write(data, 0, data.Length);
-        }
-        return output.ToArray();
+            MatchGuid = match.MatchGuid,
+            PlayedAt = match.PlayedAt,
+            Arena = match.Arena,
+            PlaylistId = match.PlaylistId,
+            DurationSeconds = match.DurationSeconds,
+            IsOvertime = match.IsOvertime,
+            WinnerTeamNum = match.WinnerTeamNum,
+            BlueScore = match.BlueScore,
+            OrangeScore = match.OrangeScore,
+            RawPayload = RawPayloadCodec.Compress(match.RawPayload)
+        };
     }
 }
