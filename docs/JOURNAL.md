@@ -2,6 +2,13 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-06 — Itération 2, session 4 : PrimaryId configuré + validation dans le lobby (items 6-7)
+
+- **Objectif** : settings plateforme + ID compte → `PrimaryId` configuré, et validation « le joueur local est-il dans le lobby ? » (ARCHITECTURE.md §2.1).
+- **Fait** : `LocalPlayerOptions` (section `LocalPlayer`, `Platform` défaut "Steam", `AccountId` vide par défaut, `ConfiguredPrimaryId` = null si l'un des deux est vide), `Configure<>` dans Program.cs, check dans `MatchAggregator` à chaque `UpdateState` du match jusqu'à détection (flag `_localPlayerReported`), warning une fois par match si jamais trouvé au `MatchEnded`. Jamais de `PrimaryId` loggué au-delà de Debug.
+- **Vérifié** : replay fixture en dev avec `AccountId` factice de la fixture → « Joueur local identifié dans le lobby ». Piège résolu : au premier tick `Players` est vide (lobby rempli après MatchCreated) → check à chaque tick, pas seulement au premier.
+- **Prochaines étapes** : item 4 (vérifier contre le vrai jeu) ; puis itération 3 (API REST).
+
 ## 2026-12-06 — Itération 2, session 3 : RawPayload brut compressé par match (item 5)
 
 - **Objectif** : stocker le flux JSON brut de chaque match (garantie de recalcul, ARCHITECTURE.md) sans exploser le disque.
