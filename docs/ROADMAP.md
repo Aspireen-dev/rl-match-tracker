@@ -26,8 +26,8 @@
 - [x] Logique d'agrégation : détecter début/fin de match dans le flux, écrire le match complet avec tous les joueurs
 - [ ] Vérifier en base après une vraie session de jeu
 - [x] Stocker le payload JSON brut consolidé par match (buffer du flux jusqu'à la fin de partie, compressé gzip en BLOB) — décision ARCHITECTURE.md : garantie de recalcul et de rétrocompatibilité
-- [ ] Settings de l'application : plateforme + ID du joueur, construction du `PrimaryId` configuré (décision ARCHITECTURE.md § 2.1)
-- [ ] Service de validation : le `PrimaryId` configuré apparaît-il dans le lobby courant ?
+- [x] Settings de l'application : plateforme + ID du joueur, construction du `PrimaryId` configuré (décision ARCHITECTURE.md § 2.1)
+- [x] Service de validation : le `PrimaryId` configuré apparaît-il dans le lobby courant ?
 - *Apprentissage : EF Core, migrations, modélisation relationnelle, LINQ*
 
 ### Itération 3 — API REST
