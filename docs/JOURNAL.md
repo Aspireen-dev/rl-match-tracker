@@ -2,6 +2,14 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-06 — Itération 2, session 3 : RawPayload brut compressé par match (item 5)
+
+- **Objectif** : stocker le flux JSON brut de chaque match (garantie de recalcul, ARCHITECTURE.md) sans exploser le disque.
+- **Fait** : `Match.RawPayload` string → `byte[]` (migration `RawPayloadAsCompressedBlob`) ; `MatchAggregator.Handle(parsed, rawJson)` bufferise chaque enveloppe reçue pendant le match ouvert (StringBuilder, JSONL) ; `GameStatsIngestionService` passe l'enveloppe re-sérialisée ; `MatchPersistenceService` compresse en gzip (`GZipStream`, Optimal) avant stockage.
+- **Vérifié** : replay vraie capture (41 Mo, 13 346 msg) en dev (base `rlmatchtracker.replay.db`) → match FAD7CC7A écrit avec RawPayload = 1,79 Mo compressé, 12 888 lignes JSONL décompressées toutes parsables (les ~458 messages d'avant MatchCreated exclus, comme voulu). Taux ~23x sur le re-sérialisé .NET (56x sur le brut python).
+- **Décisions** : PacketSendRate reste à 30/s (10/s suffirait même en V3 pour score/stats, mais pas de changement de config en cours de route) ; pire cas 40 matchs/jour ≈ 29 Mo/jour compressé, réaliste ~1-3 Go/an ; idée en réserve : purge optionnelle des RawPayload anciens. Channel reste unbounded (risque de gonflement négligeable à 1 match/5 min ; bounded à 100 avec Drop si besoin plus tard).
+- **Prochaines étapes** : items 6-7 (settings PrimaryId configuré §2.1 + validation dans le lobby) ; item 4 à refaire contre le vrai jeu.
+
 ## 2026-12-05 — Itération 2, session 2 : agrégation du flux + persistance des matchs (item 3)
 
 - **Objectif** : détecter début/fin de match dans le flux et écrire le match complet en base (item 3 itération 2).
