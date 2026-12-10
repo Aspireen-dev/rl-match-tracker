@@ -11,7 +11,7 @@ Partagé par :
 FORMAT GÉNÉRAL
 --------------
 PrimaryId = "Platform|Uid|Splitscreen" (séparateur "|")
-    ex. "Steam|***REMOVED***|0"
+    ex. "Steam|76561190000000001|0" (valeur factice)
 Splitscreen = index du joueur local sur la machine (0, 1, ...).
 
 MatchGuid = GUID de 32 caractères hexadécimaux SANS tirets, en majuscules :
@@ -21,7 +21,7 @@ PLATEFORMES CONNUES (observées dans captures/)
 -----------------------------------------------
 Chaque plateforme a son PROPRE alphabet d'uid — d'où une spec par plateforme :
   Steam     SteamID64 : 17 chiffres commençant par 7656119
-            (base 76561197960265728)  ex. ***REMOVED***
+            (base 76561197960265728)  ex. 76561198000000000 (plage réelle, exemple générique)
   Epic      Epic Account ID : 32 caractères hexadécimaux
             ex. 02301f8c7555421d9af6002a718b84d6
   PS4       18-19 chiffres (observé : 19)  ex. 7799777708282878931

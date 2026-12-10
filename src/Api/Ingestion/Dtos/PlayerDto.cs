@@ -11,7 +11,7 @@ public sealed class PlayerDto
     public string? Name { get; set; }
 
     /// <summary>
-    /// Identifiant stable du joueur, format "Platform|Uid|Splitscreen" (ex. "Steam|***REMOVED***|0").
+    /// Identifiant stable du joueur, format "Platform|Uid|Splitscreen" (ex. "Steam|76561190000000001|0", valeur factice).
     /// </summary>
     public string? PrimaryId { get; set; }
 
