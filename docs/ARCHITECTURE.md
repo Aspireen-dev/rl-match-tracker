@@ -92,9 +92,12 @@ XboxOne: 16 digits) — the exact per-platform specs live in `tests/stream_ids.p
 Resolution strategy (V1):
 
 - The user configures their platform (Steam/Epic) and account ID once in
-  app settings; the app builds the expected `PrimaryId` and stores it in
-  its settings — NOT as a flag on the `Player` entity. "My stats"
-  aggregations join on this configured value.
+  **local user secrets** (`dotnet user-secrets set "LocalPlayer:AccountId" "<id>"` —
+  stored outside the repo, cross-platform: `%APPDATA%` on Windows,
+  `~/.microsoft/usersecrets` on Linux/macOS). `appsettings.json` stays tracked with an
+  empty default, and the pre-commit hook rejects any non-empty secret field in a staged
+  `appsettings*.json`. The app builds the expected `PrimaryId` from these settings —
+  NOT as a flag on the `Player` entity. "My stats" aggregations join on this configured value.
 - **Splitscreen (decision 2026-12-05)**: only `Splitscreen=0` is tracked — the account
   holder who hosts the lobby. Locally invited players (`Splitscreen>0`, same
   `Platform|Uid`) are ignored at ingestion in V1: no schema change, and it avoids

@@ -2,6 +2,21 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-10 — Itération 2, session 6 : ID joueur local en user-secrets + garde-fou pre-commit
+
+- **Objectif** : ne jamais committer l'ID de compte local (`appsettings.json` est tracké ; un `commit -a` aurait pu embarquer le SteamID).
+- **Fait** : `UserSecretsId` ajouté à `Api.csproj` (identifiant de magasin, pas un secret) ; `AddUserSecrets<Program>(optional: true)` hors Development dans `Program.cs` (CreateBuilder le charge déjà en dev) ; `AccountId` remis à `""` dans `appsettings.json` ; secret posé via `dotnet user-secrets set "LocalPlayer:AccountId" ...` (hors repo, cross-plateforme) ; garde-fou ajouté à `.githooks/pre-commit` : bloque tout champ `AccountId/Password/ApiKey/Secret/Token` non vide dans un `appsettings*.json` stagé.
+- **Vérifié** : rebuild OK ; API lancée en Production + replay d'un extrait de capture contenant le lobby → log « Joueur local identifié dans le lobby » (la config vient bien des user-secrets, appsettings vide) et base toujours à 2 matchs (extrait sans `MatchEnded` → rien d'écrit) ; hook testé dans les deux sens : exit 0 avec `AccountId` vide, exit 1 avec une valeur bidon.
+- **Décision** : user-secrets pendant la phase dev (le SDK dotnet est de toute façon requis pour lancer l'API). Pour la version self-contained (V3), la config passera par la page Réglages (itération 4) écrivant dans un fichier local gitignoré.
+- **Prochaines étapes** : itération 3 (API REST).
+
+## 2026-12-09 — Itération 2, session 5 : vérification en base après un vrai tournoi 3v3 (item 4)
+
+- **Objectif** : item 4 — lancer l'API en Production contre le vrai jeu et vérifier ce qui atterrit en base.
+- **Fait** : 2 matchs de tournoi (PlaylistId 34) écrits dans `rlmatchtracker.db` : `BB609912…` (Paname_Dusk_P, 3-2, 69 s, overtime) et `390DAB6E…` (UF_Night_P, 1-2, 297 s, overtime). 6 joueurs avec stats finales chacun, RawPayload gzip ~3,6 Mo / 2,3 Mo compressé → 18 682 / 11 522 lignes JSONL décompressées, 100 % parsables, premier événement `MatchCreated`, dernier `MatchEnded`. Joueur local (PrimaryId configuré) identifié dans le lobby (log + présent en base avec ses stats). Nouvelles arènes tournoi notées dans PLAYLISTS.md.
+- **Piège observé** : un match du tournoi (`75ED3E04…`) n'a émis que `MatchInitialized`, jamais `MatchCreated` → non persisté par le code actuel (l'agrégateur n'ouvre le match que sur `MatchCreated`). Contournement constaté : lancer l'enregistreur **avant** la scène pré-match. Correctif envisagé (ouvrir aussi sur `MatchInitialized`) mais **non appliqué** pour l'instant — point ouvert à reprendre en itération 3.
+- **Prochaines étapes** : itération 2 terminée, tous les items cochés → itération 3 (API REST).
+
 ## 2026-12-06 — Itération 2, session 4 : PrimaryId configuré + validation dans le lobby (items 6-7)
 
 - **Objectif** : settings plateforme + ID compte → `PrimaryId` configuré, et validation « le joueur local est-il dans le lobby ? » (ARCHITECTURE.md §2.1).

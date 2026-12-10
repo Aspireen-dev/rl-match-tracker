@@ -27,7 +27,8 @@ officielle : cette table est maintenue au fil des matchs joués.
 | 63 | Heatseeker |
 
 Arènes vues : casual 2v2 → `NeoTokyo_Arcade_P`, ranked 2v2 → `CHN_Stadium_P`,
-ranked 3v3 → `cs_day_p`, Hoops → `HoopsStadium_P`, Rumble → `Labs_DoubleGoal_V2_P`.
+ranked 3v3 → `cs_day_p`, Hoops → `HoopsStadium_P`, Rumble → `Labs_DoubleGoal_V2_P`,
+tournois (PlaylistId 34) → `Paname_Dusk_P`, `UF_Night_P`.
 
 ## Modes temporaires (LTM)
 

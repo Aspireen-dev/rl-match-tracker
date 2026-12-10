@@ -24,7 +24,7 @@
 - [x] Modèle de données : `Match`, `Player`, `MatchPlayer` (EF Core)
 - [x] DbContext, migration initiale, base SQLite créée
 - [x] Logique d'agrégation : détecter début/fin de match dans le flux, écrire le match complet avec tous les joueurs
-- [ ] Vérifier en base après une vraie session de jeu
+- [x] Vérifier en base après une vraie session de jeu — 2 matchs tournoi 3v3 écrits et vérifiés en base (JOURNAL 2026-12-09)
 - [x] Stocker le payload JSON brut consolidé par match (buffer du flux jusqu'à la fin de partie, compressé gzip en BLOB) — décision ARCHITECTURE.md : garantie de recalcul et de rétrocompatibilité
 - [x] Settings de l'application : plateforme + ID du joueur, construction du `PrimaryId` configuré (décision ARCHITECTURE.md § 2.1)
 - [x] Service de validation : le `PrimaryId` configuré apparaît-il dans le lobby courant ?
