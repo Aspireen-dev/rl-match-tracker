@@ -4,6 +4,8 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Identifiant du magasin de secrets local (dotnet user-secrets) -->
+    <UserSecretsId>rl-match-tracker-api</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>

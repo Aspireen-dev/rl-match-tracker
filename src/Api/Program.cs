@@ -5,6 +5,14 @@ using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
+// Secrets locaux par utilisateur/machine, hors repo (ex. LocalPlayer:AccountId via
+// `dotnet user-secrets set`). CreateBuilder les charge déjà en Development ; ici on les
+// charge explicitement dans tous les environnements (l'appli locale tourne aussi en Production).
+if (!builder.Environment.IsDevelopment())
+{
+    builder.Configuration.AddUserSecrets<Program>(optional: true);
+}
+
 builder.Services.Configure<GameStatsOptions>(builder.Configuration.GetSection(GameStatsOptions.SectionName));
 builder.Services.Configure<LocalPlayerOptions>(builder.Configuration.GetSection(LocalPlayerOptions.SectionName));
 

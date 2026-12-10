@@ -5,3 +5,12 @@
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 python tests/check_fixtures_privacy.py
+
+# Garde-fou secrets : bloque le commit si un appsettings*.json stagé contient une valeur
+# non vide pour un champ sensible. Les secrets locaux vont dans `dotnet user-secrets`.
+if git diff --cached -U0 -- '*appsettings*.json' | grep -E '^\+[^+]' \
+   | grep -qE '"(AccountId|Password|ApiKey|Secret|Token)"[[:space:]]*:[[:space:]]*"[^"]*"'; then
+  echo "[privacy] commit refusé : champ secret non vide dans un appsettings*.json"
+  echo "[privacy] utiliser à la place : dotnet user-secrets set \"LocalPlayer:AccountId\" \"<valeur>\""
+  exit 1
+fi
