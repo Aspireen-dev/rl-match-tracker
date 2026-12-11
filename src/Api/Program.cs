@@ -24,13 +24,17 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 // Parseur du flux (singleton : une seule connexion au jeu à la fois, il garde un compteur de ticks)
 builder.Services.AddSingleton<StreamEventParser>();
 builder.Services.AddSingleton<MatchAggregator>();
+builder.Services.AddSingleton<GameConnectionState>();
 
 builder.Services.AddHostedService<MatchPersistenceService>();
 builder.Services.AddHostedService<GameStatsIngestionService>();
 
 WebApplication app = builder.Build();
 
-app.MapGet("api/health", () => TypedResults.Ok(new { Status = "ok" }));
+// Envelope JSON conservée (contrat machine = le status HTTP) + état de la connexion au jeu (itération 3).
+app.MapGet("/api/health", (GameConnectionState connectionState) =>
+    TypedResults.Ok(new { Status = "ok", GameConnected = connectionState.IsConnected }));
+
 app.MapMatchEndpoints();
 app.MapStatsEndpoints();
 

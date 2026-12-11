@@ -13,7 +13,8 @@ public sealed class GameStatsIngestionService(
     ILogger<GameStatsIngestionService> logger,
     IOptions<GameStatsOptions> options,
     StreamEventParser parser,
-    MatchAggregator aggregator) : BackgroundService
+    MatchAggregator aggregator,
+    GameConnectionState connectionState) : BackgroundService
 {
     // DI : le conteneur ASP.NET Core injecte le logger, les options, le parser et l'aggregator tout seuls.
     private readonly GameStatsOptions _options = options.Value; // .Value = l'objet rempli depuis appsettings.json
@@ -53,6 +54,7 @@ public sealed class GameStatsIngestionService(
         // using TcpClient = la socket est libérée quoi qu'il arrive (return, exception...).
         using TcpClient client = new TcpClient();
         await client.ConnectAsync(_options.Host, _options.Port, cancellationToken);
+        connectionState.SetConnected(true);
         logger.LogInformation("Connected to the game at {Host}:{Port}, reading the stream...", _options.Host, _options.Port);
 
         using NetworkStream stream = client.GetStream();
@@ -81,6 +83,11 @@ public sealed class GameStatsIngestionService(
         {
             // Flux coupé en plein JSON : on logue et on laisse ExecuteAsync reconnecter.
             logger.LogWarning(ex, "Fin de flux sur JsonException: {Error}", ex.Message);
+        }
+        finally
+        {
+            // Flux terminé (proprement ou non) : l'état exposé par /api/health repasse à "non connecté".
+            connectionState.SetConnected(false);
         }
     }
 }
