@@ -2,6 +2,14 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-11 — Itération 3, session 1 : API REST (matches, stats, health)
+
+- **Objectif** : itération 3 — exposer les matchs persistés en REST (Minimal APIs, DTOs, pagination).
+- **Fait** : `Endpoints/MatchEndpoints.cs` (`GET /api/matches` paginé `page`/`pageSize` clampés [1,100] + filtre `playlistId`, `GET /api/matches/{id}` avec les joueurs, 404) ; `Endpoints/StatsEndpoints.cs` (`GET /api/stats/overview` : total matchs, « mes matchs » via le PrimaryId configuré, wins/losses/winRate, moyennes buts/passes/arrêts, breakdown par `PlaylistId`) ; `GameConnectionState` (singleton) mis à jour par `GameStatsIngestionService` à chaque connexion/déconnexion → `GET /api/health` renvoie `{status, gameConnected}`. DTOs dans `Endpoints/` (jamais d'entités exposées, `RawPayload` jamais chargé en liste/détail). `Program.cs` mappe les groupes.
+- **Vérifié** (API en Production sur la vraie base, 2 matchs tournoi) : liste paginée + filtres (34 → 2 matchs, 13 → 0), pagination page 2/pageSize 1, détail du match 2 avec 6 joueurs, 404 sur id inconnu, overview cohérent (2 matchs, 1V/1D, winRate 0.5, moyennes 0.5/0.5/3.5 vérifiées à la main), health `gameConnected=true`. Le joueur local est bien résolu en Production via les user-secrets.
+- **Pièges résolus** : paramètres query non nullables = 400 s'ils manquent (valeurs par défaut ajoutées, `db` avant les optionnels) ; `IResult` explicite pour le 404+200 du détail ; « collection modified » en modifiant `byMode` pendant un foreach (réécrit en LINQ `Select`).
+- **Prochaines étapes** : itération 4 (dashboard V1).
+
 ## 2026-12-10 — Itération 2, session 6 : ID joueur local en user-secrets + garde-fou pre-commit
 
 - **Objectif** : ne jamais committer l'ID de compte local (`appsettings.json` est tracké ; un `commit -a` aurait pu embarquer le SteamID).

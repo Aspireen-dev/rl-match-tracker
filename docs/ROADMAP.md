@@ -31,9 +31,9 @@
 - *Apprentissage : EF Core, migrations, modélisation relationnelle, LINQ*
 
 ### Itération 3 — API REST
-- [ ] `GET /api/matches` (paginé) + `GET /api/matches/{id}`
-- [ ] `GET /api/stats/overview` (matchs joués, win rate, moyennes buts/arrêts/passes)
-- [ ] `GET /api/health` étendu : état de la connexion au jeu
+- [x] `GET /api/matches` (paginé) + `GET /api/matches/{id}` — testé en Production sur la vraie base (JOURNAL 2026-12-11)
+- [x] `GET /api/stats/overview` (matchs joués, win rate, moyennes buts/arrêts/passes)
+- [x] `GET /api/health` étendu : état de la connexion au jeu
 - *Apprentissage : Minimal APIs, DTOs, pagination, validation*
 
 ### Itération 4 — Dashboard V1
