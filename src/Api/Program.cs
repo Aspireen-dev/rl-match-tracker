@@ -32,5 +32,6 @@ WebApplication app = builder.Build();
 
 app.MapGet("api/health", () => TypedResults.Ok(new { Status = "ok" }));
 app.MapMatchEndpoints();
+app.MapStatsEndpoints();
 
 app.Run();
