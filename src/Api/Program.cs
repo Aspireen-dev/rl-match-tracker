@@ -1,4 +1,5 @@
 using Api.Data;
+using Api.Endpoints;
 using Api.Ingestion;
 
 using Microsoft.EntityFrameworkCore;
@@ -30,5 +31,6 @@ builder.Services.AddHostedService<GameStatsIngestionService>();
 WebApplication app = builder.Build();
 
 app.MapGet("api/health", () => TypedResults.Ok(new { Status = "ok" }));
+app.MapMatchEndpoints();
 
 app.Run();
