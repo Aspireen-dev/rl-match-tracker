@@ -2,6 +2,14 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-12 — Itération 4, session 1 : socle front + pages Matchs/Détail + indicateur jeu connecté
+
+- **Objectif** : TanStack Query + hooks d'API, pages liste/détail des matchs, indicateur « jeu connecté ».
+- **Fait** : `api/types.ts` (DTOs TS miroir des DTOs C# ; `MatchDetail extends MatchListItem`), `api/client.ts` (`apiGet<T>`, throw sur !ok), `api/hooks.ts` (`useMatches`/`useMatch`/`useStatsOverview`/`useHealth`, health poll 5 s via refetchInterval) ; providers dans `main.tsx` (QueryClient retry:1 + staleTime 30 s, BrowserRouter) ; `App.tsx` (nav + Routes + indicateur via /api/health) ; `features/matches/MatchListPage.tsx` (filtre mode, pagination, liens) et `MatchDetailPage.tsx` ; `scripts/dev.ps1` + alias PowerShell `rlmt` (API Production sur 5039 = proxy Vite).
+- **Pièges résolus** : `data` possiblement undefined → narrowing `if (!data) return null` ; hook appelé hors composant → « dispatcher is null » (hooks uniquement dans le corps d'un composant) ; 502 du proxy Vite → API lancée sur 5000 au lieu de 5039 (`--urls`).
+- **Notions à revoir** : useQuery (queryKey/queryFn/cache), useState + re-render, providers (Context), Routes/Route/Link/useParams, JSX + rendu conditionnel + map/key, narrowing TS (`data: T | undefined`).
+- **Prochaines étapes** : dashboard (cartes `useStatsOverview` + graphique), page Réglages.
+
 ## 2026-12-11 — Itération 3, session 1 : API REST (matches, stats, health)
 
 - **Objectif** : itération 3 — exposer les matchs persistés en REST (Minimal APIs, DTOs, pagination).
