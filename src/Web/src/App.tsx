@@ -1,38 +1,24 @@
-import { useEffect, useState } from 'react'
+import { Link, Route, Routes } from 'react-router-dom'
+import MatchListPage from './features/matches/MatchListPage.tsx'
+import MatchDetailPage from './features/matches/MatchDetailPage.tsx'
+import { useHealth } from './api/hooks.ts'
 
-// Forme de la réponse de GET /api/health : le contrat, typé à la frontière.
-type HealthStatus = {
-  status: string
-}
-
-function App() {
-  // useState : la valeur survit aux re-rendus du composant.
-  const [status, setStatus] = useState('')
-
-  useEffect(() => {
-    fetch('/api/health')
-      .then((response) => {
-        // fetch ne rejette QUE sur une erreur réseau : les 404/500 passent ici.
-        if (!response.ok) {
-          throw new Error(`Health check failed with HTTP ${response.status}`)
-        }
-        return response.json()
-      })
-      // Le corps arrive en texte : json() le déserialise (et renvoie any, d'où le type sur le paramètre).
-      .then((data: HealthStatus) => setStatus(data.status))
-      .catch((error) => {
-        // Point unique d'erreur : réseau ET HTTP (le throw ci-dessus atterrit ici).
-        console.error('Error fetching health status:', error)
-        setStatus('Error')
-      })
-  }, []) // Dépendances vides : l'effet ne joue qu'une fois, au montage du composant.
+export default function App() {
+  const { data: health } = useHealth()
 
   return (
-    <main>
-      <h1>RL Match Tracker</h1>
-      <h2>Health Status: {status}</h2>
-    </main>
+    <div>
+      <nav>
+        <Link to="/matches">Matchs</Link> | <Link to="/dashboard">Dashboard</Link> | <Link to="/settings">Réglages</Link>
+        <span>{health?.gameConnected ? 'Jeu connecté' : 'Jeu déconnecté'}</span>
+      </nav>
+      <main>
+        <Routes>
+          <Route path="/matches" element={<MatchListPage />} />
+          <Route path="/matches/:id" element={<MatchDetailPage />} />
+          <Route path="*" element={<MatchListPage />} />
+        </Routes>
+      </main>
+    </div>
   )
 }
-
-export default App
