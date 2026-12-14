@@ -1,0 +1,15 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+
+# .NET : 4 espaces (convention Visual Studio / dotnet format)
+[*.cs]
+indent_size = 4
+
+# Front JS/TS : 2 espaces (convention Prettier / standard JS)
+[*.{ts,tsx,js,jsx,json,css,html}]
+indent_size = 2
