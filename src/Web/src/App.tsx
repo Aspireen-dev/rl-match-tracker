@@ -2,6 +2,7 @@ import { Link, Route, Routes } from 'react-router-dom'
 import MatchListPage from './features/matches/MatchListPage.tsx'
 import MatchDetailPage from './features/matches/MatchDetailPage.tsx'
 import { useHealth } from './api/hooks.ts'
+import DashboardPage from './features/dashboard/DashboardPage.tsx'
 
 export default function App() {
   const { data: health } = useHealth()
@@ -16,6 +17,7 @@ export default function App() {
         <Routes>
           <Route path="/matches" element={<MatchListPage />} />
           <Route path="/matches/:id" element={<MatchDetailPage />} />
+          <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="*" element={<MatchListPage />} />
         </Routes>
       </main>

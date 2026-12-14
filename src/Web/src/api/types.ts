@@ -38,22 +38,31 @@ export interface MatchPlayerItem {
 
 export interface ModeStats {
   playlistId: number | null
-  matches: number
-  wins: number
-  losses: number
+  matchCount: number
+  winCount: number
+  lossCount: number
   winRate: number | null
 }
 
 export interface StatsOverview {
-  totalMatches: number
-  myMatches: number
-  wins: number
-  losses: number
+  matchCount: number
+  winCount: number
+  lossCount: number
   winRate: number | null
   avgGoals: number
   avgAssists: number
   avgSaves: number
   byMode: ModeStats[]
+}
+
+export interface DailyStats {
+  date: string        // "yyyy-MM-dd"
+  matchCount: number
+  winCount: number
+  lossCount: number
+  avgGoals: number
+  avgAssists: number
+  avgSaves: number
 }
 
 export interface Health {
