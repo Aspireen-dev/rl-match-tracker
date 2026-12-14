@@ -38,7 +38,7 @@
 
 ### Itération 4 — Dashboard V1
 - [x] TanStack Query + hook d'API ; page « Matchs » (liste + filtre mode) ; page « Détail d'un match » — session 2026-12-12
-- [ ] Page « Dashboard » : cartes clés (win rate, matchs joués, moyennes) + 1-2 graphiques simples (buts/match sur les 30 derniers jours)
+- [x] Page « Dashboard » : cartes clés (win rate, matchs joués, moyennes) + graphique buts/match 30 jours — session 2026-12-14
 - [x] Indicateur « jeu connecté » (nav, poll /api/health 5 s)
 - [ ] Page « Réglages » (plateforme + ID) ; indicateur « joueur identifié / non trouvé »
 - *Apprentissage : composants React, hooks, état serveur, Recharts*

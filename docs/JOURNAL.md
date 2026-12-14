@@ -2,6 +2,15 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-14 — Itération 4, session 2 : page Dashboard (cartes + graphique 30 jours)
+
+- **Objectif** : dashboard V1 — cartes clés depuis `/api/stats/overview` + graphique buts/match sur 30 jours.
+- **Fait** : back — `GET /api/stats/daily?days=` (agrégats par jour du joueur local, GroupBy SQL + projection mémoire car `ToString(format)` non traduisible en SQL), extraction des handlers (`GetOverview`/`GetDaily`, `MapGet(path, Methode)` = même binding qu'un lambda), contrat renommé en `*Count` uniforme (`matchCount`/`winCount`/`lossCount`, total global retiré — YAGNI, la base ne contient que nos matchs). Front — `recharts` installé, `StatsDaily`/`useStatsDaily`, `DashboardPage` (cartes + BarChart), route `/dashboard`, `.editorconfig` (2 espaces front / 4 back, VS Code le lit après reload). `scripts/dev.ps1` + alias `rlmt` utilisés pour lancer API(prod, 5039) + front.
+- **Vérifié** : builds back+front OK ; endpoints testés en Production (overview : 2 matchs, 1V/1D, winRate 0.5, moyennes 0.5/0.5/3.5 ; daily : 1 barre 2026-12-09). En dev (replay.db), `matchCount` = 0 attendu (replays sans le joueur local) — pour des données de dev réalistes, rejouer une capture contenant son PrimaryId.
+- **Pièges résolus** : `is not null` interdit dans une expression tree EF (CS8122) → `!= null` ; erreur 500 daily = `ToString` dans la projection SQL → `ToListAsync()` avant le formatage.
+- **Décisions** : nommage — tout compteur se termine par `Count` ; préfixe `total*` réservé au global (PagedResult.totalCount) ; `my*` retiré (la base ne contient que nos matchs).
+- **Prochaines étapes** : itération 4, dernier item — page Réglages (plateforme + ID).
+
 ## 2026-12-12 — Itération 4, session 1 : socle front + pages Matchs/Détail + indicateur jeu connecté
 
 - **Objectif** : TanStack Query + hooks d'API, pages liste/détail des matchs, indicateur « jeu connecté ».
