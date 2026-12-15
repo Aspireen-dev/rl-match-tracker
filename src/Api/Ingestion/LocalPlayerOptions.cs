@@ -6,8 +6,9 @@ public sealed class LocalPlayerOptions
 {
     public const string SectionName = "LocalPlayer";
 
-    // "Steam" par défaut (majorité PC) ; le warning "non trouvé dans le lobby" attrape une mauvaise config.
-    public string Platform { get; set; } = "Steam";
+    // Vide par défaut : à choisir via la page Réglages (Rocket League est passé sur Epic,
+    // Steam n'est plus la plateforme majoritaire). Le warning "non configuré" attrape ce cas.
+    public string Platform { get; set; } = "";
 
     // Vide par défaut : à remplir par le joueur (ex. SteamID64).
     public string AccountId { get; set; } = "";
