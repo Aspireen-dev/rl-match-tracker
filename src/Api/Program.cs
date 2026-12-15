@@ -6,13 +6,9 @@ using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
-// Secrets locaux par utilisateur/machine, hors repo (ex. LocalPlayer:AccountId via
-// `dotnet user-secrets set`). CreateBuilder les charge déjà en Development ; ici on les
-// charge explicitement dans tous les environnements (l'appli locale tourne aussi en Production).
-if (!builder.Environment.IsDevelopment())
-{
-    builder.Configuration.AddUserSecrets<Program>(optional: true);
-}
+// Config locale éditable via la page Réglages (PUT /api/settings), gitignorée.
+// Unique source "utilisateur" pour LocalPlayer : surcharge appsettings.json, rechargée à chaud.
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
 
 builder.Services.Configure<GameStatsOptions>(builder.Configuration.GetSection(GameStatsOptions.SectionName));
 builder.Services.Configure<LocalPlayerOptions>(builder.Configuration.GetSection(LocalPlayerOptions.SectionName));
@@ -35,6 +31,7 @@ WebApplication app = builder.Build();
 app.MapGet("/api/health", (GameConnectionState connectionState) =>
     TypedResults.Ok(new { Status = "ok", GameConnected = connectionState.IsConnected }));
 
+app.MapSettingsEndpoints();
 app.MapMatchEndpoints();
 app.MapStatsEndpoints();
 

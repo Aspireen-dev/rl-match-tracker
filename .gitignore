@@ -67,6 +67,9 @@ Thumbs.db
 captures/*
 !captures/*.py
 
+## Local config, never committed
+appsettings.Local.json
+
 # ---- Python (outils de fixtures) ----
 __pycache__/
 *.pyc
