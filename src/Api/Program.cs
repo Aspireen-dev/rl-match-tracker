@@ -21,15 +21,21 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddSingleton<StreamEventParser>();
 builder.Services.AddSingleton<MatchAggregator>();
 builder.Services.AddSingleton<GameConnectionState>();
+builder.Services.AddSingleton<LocalPlayerPresenceState>();
 
 builder.Services.AddHostedService<MatchPersistenceService>();
 builder.Services.AddHostedService<GameStatsIngestionService>();
 
 WebApplication app = builder.Build();
 
-// Envelope JSON conservée (contrat machine = le status HTTP) + état de la connexion au jeu (itération 3).
-app.MapGet("/api/health", (GameConnectionState connectionState) =>
-    TypedResults.Ok(new { Status = "ok", GameConnected = connectionState.IsConnected }));
+app.MapGet("/api/health", (GameConnectionState connectionState, LocalPlayerPresenceState presenceState) =>
+    TypedResults.Ok(new
+    {
+        Status = "ok",
+        GameConnected = connectionState.IsConnected,
+        LocalPlayerIdentified = presenceState.IdentifiedInLastLobby,  // bool? : null = pas encore de match
+    })
+);
 
 app.MapSettingsEndpoints();
 app.MapMatchEndpoints();

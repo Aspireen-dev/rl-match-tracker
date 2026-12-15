@@ -7,7 +7,7 @@ namespace Api.Ingestion;
 
 // Singleton : garde l'état du match en cours (guid, date de début, dernier UpdateState vu)
 // et pousse un CompletedMatch dans le channel quand le match se termine.
-public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptions<LocalPlayerOptions> localPlayerOptions)
+public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptionsMonitor<LocalPlayerOptions> localPlayerOptions, LocalPlayerPresenceState localPlayerPresenceState)
 {
     private readonly Channel<CompletedMatch> _completedMatches = Channel.CreateUnbounded<CompletedMatch>();
 
@@ -22,8 +22,10 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptions<Lo
     // Buffer du flux brut (JSONL) du match en cours, pour le RawPayload compressé en base.
     private readonly StringBuilder _rawBuffer = new();
 
-    // PrimaryId attendu, évalué une seule fois (null si non configuré).
-    private readonly string? _configuredPrimaryId = localPlayerOptions.Value.ConfiguredPrimaryId;
+    // PrimaryId attendu, relu à chaque check via IOptionsMonitor : un changement fait via
+    // la page Réglages (PUT /api/settings → appsettings.Local.json, reloadOnChange) est pris
+    // en compte sans redémarrer. IOptions.Value serait figé au démarrage.
+    private string? ConfiguredPrimaryId => localPlayerOptions.CurrentValue.ConfiguredPrimaryId;
 
     // Vrai une fois le joueur local trouvé dans un lobby (le check ne tourne plus après).
     private bool _localPlayerReported;
@@ -70,10 +72,11 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptions<Lo
     private void TryReportLocalPlayer(UpdateStateDto update)
     {
         if (!_localPlayerReported
-            && _configuredPrimaryId is not null
-            && update.Players.Any(p => p.PrimaryId == _configuredPrimaryId))
+            && ConfiguredPrimaryId is not null
+            && update.Players.Any(p => p.PrimaryId == ConfiguredPrimaryId))
         {
             _localPlayerReported = true;
+            localPlayerPresenceState.Set(true);
             logger.LogInformation("Joueur local identifié dans le lobby");
         }
     }
@@ -122,13 +125,15 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptions<Lo
             return;
         }
 
-        if (_configuredPrimaryId is null)
+        localPlayerPresenceState.Set(false);
+
+        if (ConfiguredPrimaryId is null)
         {
-            logger.LogWarning("LocalPlayer non configuré (AccountId vide dans appsettings.json) — joueur local non identifiable");
+            logger.LogWarning("LocalPlayer non configuré (AccountId vide) — joueur local non identifiable, régler via la page Réglages");
         }
         else
         {
-            logger.LogWarning("Joueur local non trouvé dans le lobby de ce match — vérifier LocalPlayer:Platform/AccountId dans appsettings.json");
+            logger.LogWarning("Joueur local non trouvé dans le lobby de ce match — vérifier plateforme/ID dans la page Réglages");
         }
     }
 
