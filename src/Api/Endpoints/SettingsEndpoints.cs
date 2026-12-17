@@ -24,7 +24,7 @@ public static class SettingsEndpoints
             current.Platform, current.AccountId, current.ConfiguredPrimaryId is not null));
     }
 
-    private static async Task<IResult> UpdateSettings(UpdateLocalPlayerSettingsDto body, IWebHostEnvironment env)
+    private static async Task<IResult> UpdateSettings(UpdateLocalPlayerSettingsDto body, IWebHostEnvironment env, IConfiguration configuration)
     {
         // Whitelist des plateformes connues du flux (voir tests/stream_ids.py) : évite une
         // config invalide silencieuse (le PrimaryId ne matcherait jamais dans le lobby).
@@ -52,6 +52,8 @@ public static class SettingsEndpoints
 
             await File.WriteAllTextAsync(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }));
             
+            ((IConfigurationRoot)configuration).Reload();  // recharge synchrone de tous les providers → IOptionsMonitor à jour immédiatement
+
             return TypedResults.Ok(new { Saved = true });
         }
         catch (Exception ex) when (ex is IOException or JsonException or UnauthorizedAccessException)
