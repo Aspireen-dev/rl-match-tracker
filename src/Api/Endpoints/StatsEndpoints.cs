@@ -39,11 +39,11 @@ public static class StatsEndpoints
         app.MapGet("/api/stats/daily", GetDaily);
     }
 
-    private static async Task<IResult> GetOverview(AppDbContext db, IOptions<LocalPlayerOptions> localPlayerOptions)
+    private static async Task<IResult> GetOverview(AppDbContext db, IOptionsMonitor<LocalPlayerOptions> localPlayerOptions)
     {
             IQueryable<MatchPlayer> matchPlayers = db.MatchPlayers.AsNoTracking().Include(mp => mp.Match);
 
-            if (TryResolveLocalPlayer(localPlayerOptions.Value, out string? platform, out string? accountId))
+            if (localPlayerOptions.CurrentValue.TryResolveLocalPlayer(out string? platform, out string? accountId))
             {
                 matchPlayers = matchPlayers.Where(mp =>
                     mp.Player!.Platform == platform && mp.Player.PlatformId == accountId);
@@ -94,9 +94,9 @@ public static class StatsEndpoints
                 avgGoals, avgAssists, avgSaves, byMode));
     }
 
-    private static async Task<IResult> GetDaily(AppDbContext db, IOptions<LocalPlayerOptions> localPlayerOptions, int days = 30)
+    private static async Task<IResult> GetDaily(AppDbContext db, IOptionsMonitor<LocalPlayerOptions> localPlayerOptions, int days = 30)
     {
-        if (!TryResolveLocalPlayer(localPlayerOptions.Value, out string? platform, out string? accountId))
+        if (!localPlayerOptions.CurrentValue.TryResolveLocalPlayer(out string? platform, out string? accountId))
             {
                 return TypedResults.Ok(new List<DailyStatsDto>()); // pas de joueur local configuré
             }
@@ -129,14 +129,5 @@ public static class StatsEndpoints
                 .ToList();
 
             return TypedResults.Ok(daily);
-    }
-
-    private static bool TryResolveLocalPlayer(LocalPlayerOptions localPlayerOptions, out string? platform, out string? accountId)
-    {
-        platform = string.IsNullOrWhiteSpace(localPlayerOptions.Platform) ? null : localPlayerOptions.Platform;
-        accountId = string.IsNullOrWhiteSpace(localPlayerOptions.AccountId) ? null : localPlayerOptions.AccountId;
-        
-        return platform is not null
-            && accountId is not null;
     }
 }

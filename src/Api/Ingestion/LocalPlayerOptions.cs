@@ -18,4 +18,13 @@ public sealed class LocalPlayerOptions
         string.IsNullOrWhiteSpace(Platform) || string.IsNullOrWhiteSpace(AccountId)
             ? null
             : $"{Platform}|{AccountId}|0";
+
+    public bool TryResolveLocalPlayer(out string? platform, out string? accountId)
+    {
+        platform = string.IsNullOrWhiteSpace(Platform) ? null : Platform;
+        accountId = string.IsNullOrWhiteSpace(AccountId) ? null : AccountId;
+        
+        return platform is not null
+            && accountId is not null;
+    }
 }
