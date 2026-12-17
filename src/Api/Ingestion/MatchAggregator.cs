@@ -7,7 +7,7 @@ namespace Api.Ingestion;
 
 // Singleton : garde l'état du match en cours (guid, date de début, dernier UpdateState vu)
 // et pousse un CompletedMatch dans le channel quand le match se termine.
-public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptionsMonitor<LocalPlayerOptions> localPlayerOptions, LocalPlayerPresenceState localPlayerPresenceState)
+public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptionsMonitor<LocalPlayerOptions> localPlayerOptions)
 {
     private readonly Channel<CompletedMatch> _completedMatches = Channel.CreateUnbounded<CompletedMatch>();
 
@@ -76,7 +76,6 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptionsMon
             && update.Players.Any(p => p.PrimaryId == ConfiguredPrimaryId))
         {
             _localPlayerReported = true;
-            localPlayerPresenceState.Set(true);
             logger.LogInformation("Joueur local identifié dans le lobby");
         }
     }
@@ -124,8 +123,6 @@ public sealed class MatchAggregator(ILogger<MatchAggregator> logger, IOptionsMon
         {
             return;
         }
-
-        localPlayerPresenceState.Set(false);
 
         if (ConfiguredPrimaryId is null)
         {
