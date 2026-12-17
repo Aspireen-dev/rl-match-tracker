@@ -102,11 +102,10 @@ Resolution strategy (V1):
   holder who hosts the lobby. Locally invited players (`Splitscreen>0`, same
   `Platform|Uid`) are ignored at ingestion in V1: no schema change, and it avoids
   colliding on the `(Platform, PlatformId)` unique key.
-- First-match validation: the ingestion layer reports whether the
-  configured `PrimaryId` appears in the current lobby; the UI shows
-  "player identified / not found, check settings" — immediate feedback
-  that the setup works. Aggregation starts only once the identity is
-  validated. Implementation (2026-12-06): the check runs on every
+- Identity feedback: since 2026-12-17 the UI indicator reads
+  `GET /api/local-player/identified` (DB-computed, retroactive) instead of an
+  in-memory presence flag. Ingestion still logs whether the configured
+  `PrimaryId` appears in the current lobby. Implementation (2026-12-06): the check runs on every
   `UpdateState` of the match until the player is found (the lobby is empty
   at `MatchCreated` and fills up via `PlayerJoined`), logged once as
   "identified"; if never found by `MatchEnded`, a warning is logged once
@@ -124,6 +123,9 @@ V1 endpoints (indicative):
 - `GET /api/matches` — paginated list, filters (mode, date range, result).
 - `GET /api/matches/{id}` — match detail with all players.
 - `GET /api/stats/overview` — aggregates: total matches, win rate, avg goals/saves/assists, per-mode breakdown.
+- `GET /api/stats/daily?days=` — per-day aggregates for the local player (30-day chart).
+- `GET /api/settings` / `PUT /api/settings` — read/update the local player config; persisted to the gitignored `appsettings.Local.json` and reloaded synchronously (`IConfigurationRoot.Reload()`) after each write.
+- `GET /api/local-player/identified` — is the configured player present in any recorded match (`null` = no match in DB); computed from the DB, so retroactive across restarts.
 - `GET /api/health` — from iteration 0: liveness probe returning `{"status":"ok"}`; extended in iteration 3 with the game connection status ("is the game connected?").
 
 Principles: DTOs only (never expose entities directly), explicit response shapes documented for the frontend, versioned under `/api`.

@@ -1,32 +1,16 @@
-# React + TypeScript + Vite
+# Web front — React + TypeScript + Vite
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+## Lancer en dev
 
-Currently, two official plugins are available:
+Depuis la racine du repo : `rlmt` (alias PowerShell → `scripts/dev.ps1`), qui démarre l'API sur le port 5039 et Vite ici. Le proxy Vite relaie `/api` → `http://localhost:5039` (`vite.config.ts`).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Structure
 
-## React Compiler
+- `src/api/` — contrat REST (`types.ts`, miroir camelCase des DTOs C#), client HTTP (`client.ts`) et hooks TanStack Query (`hooks.ts`, un hook par endpoint, invalidations dans les mutations)
+- `src/features/` — une page par dossier (`matches/`, `dashboard/`, `settings/`)
+- `src/App.tsx` — nav + routes + indicateur « jeu connecté » (poll `/api/health` 5 s)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Conventions
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- 2 espaces d'indentation (`.editorconfig` à la racine)
+- Server state uniquement via TanStack Query ; `useState` réservé à l'état de formulaire

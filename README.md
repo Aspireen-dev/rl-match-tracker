@@ -54,6 +54,16 @@ WebPort=49124
 > → revérifier le ini (section `[TAGame.MatchStatsExporter_TA]`, `PacketSendRate` entre 1
 > et 120) et relancer le jeu.
 
+## Lancer en local
+
+```bash
+rlmt        # alias PowerShell → scripts/dev.ps1 : API (port 5039) + front Vite (proxy /api → 5039)
+```
+
+## Configurer le joueur local
+
+Via la page **Réglages** de l'UI (plateforme Steam/Epic + ID du compte) : la config est écrite dans `src/Api/appsettings.Local.json` (gitignoré, rechargée à chaud). Ne jamais renseigner l'ID dans un `appsettings*.json` tracké — le hook pre-commit le bloque.
+
 ## Contribuer (setup local)
 
 Après un clone, activer le hook pre-commit (scan de confidentialité des fixtures) :

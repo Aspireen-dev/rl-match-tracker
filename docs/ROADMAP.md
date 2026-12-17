@@ -40,7 +40,7 @@
 - [x] TanStack Query + hook d'API ; page « Matchs » (liste + filtre mode) ; page « Détail d'un match » — session 2026-12-12
 - [x] Page « Dashboard » : cartes clés (win rate, matchs joués, moyennes) + graphique buts/match 30 jours — session 2026-12-14
 - [x] Indicateur « jeu connecté » (nav, poll /api/health 5 s)
-- [ ] Page « Réglages » (plateforme + ID) ; indicateur « joueur identifié / non trouvé »
+- [x] Page « Réglages » (plateforme + ID) ; indicateur « joueur identifié / non trouvé » — session 2026-12-17
 - *Apprentissage : composants React, hooks, état serveur, Recharts*
 
 **🚀 Jalon V1 : lancer le jeu avec l'outil ouvert, jouer, puis voir le dashboard se remplir.**
@@ -83,6 +83,7 @@
 
 ## Idées en réserve (non engagées)
 
+- Page Matchs filtrée sur le joueur local par défaut (`?mine=true`), tous les matchs en `?mine=false`
 - Distinguer matchs privés vs matchmaking Psyonix → nécessite une capture de match privé (marqueur inconnu du flux en V1) ; compléter PLAYLISTS.md si un PlaylistId distinct apparaît
 - Saisie manuelle du rang/MMR à intervalles réguliers → courbe de progression
 - Export CSV/JSON de l'historique

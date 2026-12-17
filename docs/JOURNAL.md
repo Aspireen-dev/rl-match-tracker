@@ -2,6 +2,13 @@
 
 *Une entrée par session de travail. Le "quoi" est coché dans ROADMAP.md, le "comment" est documenté par le code : ce journal garde le pourquoi de la progression — notions acquises, pièges résolus, décisions tranchées.*
 
+## 2026-12-17 — Itération 4, session 3 : page Réglages + endpoint identified
+
+- **Objectif** : fermer l'itération 4 — page Réglages (plateforme + ID) avec sauvegarde via PUT /api/settings.
+- **Fait** : back — `GET/PUT /api/settings` (whitelist Steam/Epic, merge dans `appsettings.Local.json` gitignoré, `reloadOnChange` + `IConfigurationRoot.Reload()` synchrone après écriture pour éviter la course avec le refetch front) ; `GET /api/local-player/identified` calculé depuis la base (présent dans au moins un match, `null` = aucun match) en remplacement du `LocalPlayerPresenceState` en mémoire supprimé ; stats passées en `IOptionsMonitor` (bug : `IOptions` figeait la config au démarrage). Front — `SettingsPage` (formulaire, validation du format d'ID Steam/Epic, bouton désactivé si inchangé ou invalide), hooks `useSettings` / `useUpdateSettings` (invalide settings + stats + identified) / `useLocalPlayerIdentified`.
+- **Appris** : DI = résolution par clé exacte (`IConfigurationRoot` non enregistré → cast via `IConfiguration`) ; `reloadOnChange` est asynchrone (FileSystemWatcher, dizaines à centaines de ms) → `Reload()` synchrone ; `IOptions` vs `IOptionsMonitor` ; TanStack Query = fetch auto au montage, invalidation pour refetch.
+- **Prochaines étapes** : itération 4 terminée (jalon V1) → itération 5 (tests).
+
 ## 2026-12-14 — Itération 4, session 2 : page Dashboard (cartes + graphique 30 jours)
 
 - **Objectif** : dashboard V1 — cartes clés depuis `/api/stats/overview` + graphique buts/match sur 30 jours.
