@@ -120,7 +120,7 @@ Resolution strategy (V1):
 
 V1 endpoints (indicative):
 
-- `GET /api/matches` — paginated list, filters (mode, date range, result).
+- `GET /api/matches` — paginated list; filters: `playlistId` (mode), `mine=true` (default: only matches of the configured local player, `mine=false` for all).
 - `GET /api/matches/{id}` — match detail with all players.
 - `GET /api/stats/overview` — aggregates: total matches, win rate, avg goals/saves/assists, per-mode breakdown.
 - `GET /api/stats/daily?days=` — per-day aggregates for the local player (30-day chart).

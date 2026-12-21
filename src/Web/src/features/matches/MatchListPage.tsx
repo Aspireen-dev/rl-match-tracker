@@ -5,8 +5,9 @@ import { useMatches } from '../../api/hooks'
 export default function MatchListPage() {
   const [page, setPage] = useState(1)
   const [playlistId, setPlaylistId] = useState<number | null>(null)
+  const [mine, setMine] = useState(true)
   const pageSize = 20
-  const { data, isLoading, isError, error } = useMatches(page, pageSize, playlistId)
+  const { data, isLoading, isError, error } = useMatches(page, pageSize, playlistId, mine)
 
   if (isLoading) return <p>Chargement…</p>
   if (isError) return <p>Erreur : {error.message}</p>
@@ -22,6 +23,10 @@ export default function MatchListPage() {
         <option value="11">Ranked 2v2</option>
         <option value="2">Casual 2v2</option>
       </select>
+      <label>
+        <input type="checkbox" checked={mine} onChange={(e) => { setMine(e.target.checked); setPage(1) }} />
+        Mes matchs uniquement
+      </label>
       <table>
         <thead>
           <tr>

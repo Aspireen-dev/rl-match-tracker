@@ -10,6 +10,9 @@ namespace Api.Endpoints;
 // GET /api/stats/overview : stats du joueur local (PrimaryId configuré).
 // Win = le WinnerTeamNum du match égale le TeamNum du joueur local dans ce match.
 
+// Query params de GET /api/stats/daily, bindés depuis la query string ([AsParameters]).
+public sealed record StatsDailyQuery(int Days = 30);
+
 public sealed record ModeStatsDto(int? PlaylistId, int MatchCount, int WinCount, int LossCount, double? WinRate);
 
 public sealed record StatsOverviewDto(
@@ -22,7 +25,7 @@ public sealed record StatsOverviewDto(
     double AvgSaves,
     IReadOnlyList<ModeStatsDto> ByMode);
 
-public sealed record DailyStatsDto(
+public sealed record StatsDailyDto(
     string Date,        // "yyyy-MM-dd"
     int MatchCount,
     int WinCount,
@@ -94,40 +97,40 @@ public static class StatsEndpoints
                 avgGoals, avgAssists, avgSaves, byMode));
     }
 
-    private static async Task<IResult> GetDaily(AppDbContext db, IOptionsMonitor<LocalPlayerOptions> localPlayerOptions, int days = 30)
+    private static async Task<IResult> GetDaily(AppDbContext db, IOptionsMonitor<LocalPlayerOptions> localPlayerOptions, [AsParameters] StatsDailyQuery q)
     {
         if (!localPlayerOptions.CurrentValue.TryResolveLocalPlayer(out string? platform, out string? accountId))
+        {
+            return TypedResults.Ok(new List<StatsDailyDto>()); // pas de joueur local configuré
+        }
+
+        DateTime cutoff = DateTime.UtcNow.AddDays(-Math.Clamp(q.Days, 1, 365));
+
+        var rows = await db.MatchPlayers
+            .AsNoTracking()
+            .Where(mp => mp.Player!.Platform == platform && mp.Player.PlatformId == accountId)
+            .Where(mp => mp.Match!.PlayedAt >= cutoff)
+            .GroupBy(mp => mp.Match!.PlayedAt.Date)
+            .Select(g => new
             {
-                return TypedResults.Ok(new List<DailyStatsDto>()); // pas de joueur local configuré
-            }
+                Date = g.Key,
+                MatchCount = g.Count(),
+                WinCount = g.Count(mp => mp.Match!.WinnerTeamNum == mp.TeamNum),
+                LossCount = g.Count(mp => mp.Match!.WinnerTeamNum != null && mp.Match!.WinnerTeamNum != mp.TeamNum),
+                AvgGoals = g.Average(mp => mp.Goals),
+                AvgAssists = g.Average(mp => mp.Assists),
+                AvgSaves = g.Average(mp => mp.Saves),
+            })
+            .ToListAsync();
 
-            DateTime cutoff = DateTime.UtcNow.AddDays(-Math.Clamp(days, 1, 365));
+        // ToString() n'est pas traduit en SQL, donc on fait le tri et la projection en mémoire après récupération des données.
+        List<StatsDailyDto> daily = rows
+            .OrderBy(r => r.Date)
+            .Select(r => new StatsDailyDto(
+                r.Date.ToString("yyyy-MM-dd"), r.MatchCount, r.WinCount, r.LossCount,
+                r.AvgGoals, r.AvgAssists, r.AvgSaves))
+            .ToList();
 
-            var rows = await db.MatchPlayers
-                .AsNoTracking()
-                .Where(mp => mp.Player!.Platform == platform && mp.Player.PlatformId == accountId)
-                .Where(mp => mp.Match!.PlayedAt >= cutoff)
-                .GroupBy(mp => mp.Match!.PlayedAt.Date)
-                .Select(g => new
-                {
-                    Date = g.Key,
-                    MatchCount = g.Count(),
-                    WinCount = g.Count(mp => mp.Match!.WinnerTeamNum == mp.TeamNum),
-                    LossCount = g.Count(mp => mp.Match!.WinnerTeamNum != null && mp.Match!.WinnerTeamNum != mp.TeamNum),
-                    AvgGoals = g.Average(mp => mp.Goals),
-                    AvgAssists = g.Average(mp => mp.Assists),
-                    AvgSaves = g.Average(mp => mp.Saves),
-                })
-                .ToListAsync();
-
-            // ToString() n'est pas traduit en SQL, donc on fait le tri et la projection en mémoire après récupération des données.
-            List<DailyStatsDto> daily = rows
-                .OrderBy(r => r.Date)
-                .Select(r => new DailyStatsDto(
-                    r.Date.ToString("yyyy-MM-dd"), r.MatchCount, r.WinCount, r.LossCount,
-                    r.AvgGoals, r.AvgAssists, r.AvgSaves))
-                .ToList();
-
-            return TypedResults.Ok(daily);
+        return TypedResults.Ok(daily);
     }
 }

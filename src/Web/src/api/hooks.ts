@@ -3,11 +3,11 @@ import { apiGet, apiPut  } from "./client"
 
 import type { PagedResult, MatchListItem, MatchDetail, StatsOverview, StatsDaily, Health, UpdateLocalPlayerSettings, LocalPlayerSettings, Identified } from "./types"
 
-// GET /api/matches — liste paginée + filtre mode (page Matchs)
-export function useMatches(page: number, pageSize: number, playlistId: number | null) {
+// GET /api/matches — liste paginée + filtres mode / mes matchs (page Matchs)
+export function useMatches(page: number, pageSize: number, playlistId: number | null, mine: boolean) {
   return useQuery({
-    queryKey: ['matches', page, pageSize, playlistId],
-    queryFn: () => apiGet<PagedResult<MatchListItem>>(`/api/matches?page=${page}&pageSize=${pageSize}${playlistId !== null ? `&playlistId=${playlistId}` : ''}`)
+    queryKey: ['matches', page, pageSize, playlistId, mine],
+    queryFn: () => apiGet<PagedResult<MatchListItem>>(`/api/matches?page=${page}&pageSize=${pageSize}&mine=${mine}${playlistId !== null ? `&playlistId=${playlistId}` : ''}`)
   })
 }
 
@@ -52,7 +52,7 @@ export function useSettings() {
   })
 }
 
-// PUT /api/settings — sauvegarde ; invalide settings + stats pour tout recharger
+// PUT /api/settings — sauvegarde ; invalide settings + stats + matchs + identified pour tout recharger
 export function useUpdateSettings() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -61,7 +61,8 @@ export function useUpdateSettings() {
       queryClient.invalidateQueries({ queryKey: ['settings'] })               // re-lit la config → formulaire à jour
       queryClient.invalidateQueries({ queryKey: ['statsOverview'] })          // recalcule "mes stats" (rétroactif)
       queryClient.invalidateQueries({ queryKey: ['statsDaily'] })             // idem pour le graphique 30 j
-      queryClient.invalidateQueries({ queryKey: ['localPlayerIdentified'] })  // re-vérifie le dernier match avec la nouvelle config
+      queryClient.invalidateQueries({ queryKey: ['localPlayerIdentified'] })  // re-vérifie les matchs enregistrés avec la nouvelle config
+      queryClient.invalidateQueries({ queryKey: ['matches'] })               // le filtre "mes matchs" dépend du joueur configuré
     }
   })
 }
