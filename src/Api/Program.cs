@@ -41,3 +41,6 @@ app.MapStatsEndpoints();
 app.MapLocalPlayerEndpoints();
 
 app.Run();
+
+// Visibilité pour WebApplicationFactory<Program> dans les tests d'endpoints.
+public partial class Program { }
