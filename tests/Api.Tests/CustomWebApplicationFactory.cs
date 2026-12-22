@@ -19,7 +19,11 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
 {
     private readonly string _dbPath = TempFiles.NewFilePath("rlmt-test", ".db");
     private readonly string _contentRoot = TempFiles.NewDirectoryPath("rlmt-test-root");
+    private Task? _migrateTask;
     private Task? _seedTask;
+
+    // Content root temp (où PUT /api/settings écrit appsettings.Local.json) — exposé pour les assertions.
+    public string ContentRootPath => _contentRoot;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -57,14 +61,25 @@ public sealed class CustomWebApplicationFactory : WebApplicationFactory<Program>
         }
     }
 
+    // Migrate mémoïsé (schéma seul, sans données) — pour les tests "base vide".
+    public Task EnsureMigratedAsync() => _migrateTask ??= MigrateAsync();
+
     // Seed mémoïsé : appelé via IAsyncLifetime dans les classes de test, exécuté une seule fois.
     public Task EnsureSeededAsync() => _seedTask ??= SeedAsync();
 
-    private async Task SeedAsync()
+    private async Task MigrateAsync()
     {
         using IServiceScope scope = Services.CreateScope();
         AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.MigrateAsync();
+    }
+
+    private async Task SeedAsync()
+    {
+        await EnsureMigratedAsync();
+
+        using IServiceScope scope = Services.CreateScope();
+        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
         SeedData seed = TestSeed.Build();
         db.Players.AddRange(seed.Players);
